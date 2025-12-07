@@ -1,0 +1,5 @@
+node_modules/
+pdf_records/
+records/
+records_html/
+venv/
