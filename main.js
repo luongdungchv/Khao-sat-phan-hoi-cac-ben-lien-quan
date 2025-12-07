@@ -7,11 +7,18 @@ const fsPromises = require('fs').promises; // Import fs promises
 
 const recordsHtmlFolder = './records_html'; // Path to your input HTML folder
 const pdfOutputFolder = './pdf_records'; // Path for the output PDFs
+const additionalPdfPath = './additional.pdf'; // Path to the common additional PDF file
 
 async function generatePDFs() {
     // Ensure the input folder exists
     if (!fs.existsSync(recordsHtmlFolder)) {
         console.error(`Records HTML folder '${recordsHtmlFolder}' does not exist.`);
+        return;
+    }
+
+    // Ensure the additional PDF file exists
+    if (!fs.existsSync(additionalPdfPath)) {
+        console.error(`Additional PDF file '${additionalPdfPath}' does not exist.`);
         return;
     }
 
@@ -108,7 +115,7 @@ async function generatePDFs() {
                     timeout: 60000 // Increased timeout
                 });
 
-                // Now merge the two PDFs using pdf-lib
+                // Now merge the two PDFs (summary + comparison) using pdf-lib
                 // Read the first PDF (summary)
                 const summaryPdfBytes = await fsPromises.readFile(pdfPath);
                 const summaryPdfDoc = await PDFDocument.load(summaryPdfBytes);
@@ -117,25 +124,50 @@ async function generatePDFs() {
                 const comparisonPdfBytes = await fsPromises.readFile(tempComparisonPdfPath);
                 const comparisonPdfDoc = await PDFDocument.load(comparisonPdfBytes);
 
-                // Create a new PDF document for the final output
-                const finalPdfDoc = await PDFDocument.create();
+                // Create a new PDF document for the combined summary+comparison
+                const combinedPdfDoc = await PDFDocument.create();
 
                 // Copy pages from the summary PDF
-                const summaryCopiedPages = await finalPdfDoc.copyPages(summaryPdfDoc, summaryPdfDoc.getPageIndices());
-                summaryCopiedPages.forEach((page) => finalPdfDoc.addPage(page));
+                const summaryCopiedPages = await combinedPdfDoc.copyPages(summaryPdfDoc, summaryPdfDoc.getPageIndices());
+                summaryCopiedPages.forEach((page) => combinedPdfDoc.addPage(page));
 
                 // Copy pages from the comparison PDF
-                const comparisonCopiedPages = await finalPdfDoc.copyPages(comparisonPdfDoc, comparisonPdfDoc.getPageIndices());
-                comparisonCopiedPages.forEach((page) => finalPdfDoc.addPage(page));
+                const comparisonCopiedPages = await combinedPdfDoc.copyPages(comparisonPdfDoc, comparisonPdfDoc.getPageIndices());
+                comparisonCopiedPages.forEach((page) => combinedPdfDoc.addPage(page));
 
-                // Save the merged PDF to the final path
+                // Save the intermediate combined PDF to a temporary file
+                const tempCombinedPdfPath = path.join(pdfOutputFolder, `${lecturerKey}_temp_combined.pdf`);
+                const combinedPdfBytes = await combinedPdfDoc.save();
+                await fsPromises.writeFile(tempCombinedPdfPath, combinedPdfBytes);
+
+                // Now, merge the temporary combined PDF with the additional PDF
+                const additionalPdfBytes = await fsPromises.readFile(additionalPdfPath);
+                const additionalPdfDoc = await PDFDocument.load(additionalPdfBytes);
+
+                // Load the temporary combined PDF
+                const tempCombinedPdfBytes = await fsPromises.readFile(tempCombinedPdfPath);
+                const tempCombinedPdfDoc = await PDFDocument.load(tempCombinedPdfBytes);
+
+                // Create the final PDF document
+                const finalPdfDoc = await PDFDocument.create();
+
+                // Copy pages from the temporary combined PDF (summary + comparison)
+                const tempCombinedCopiedPages = await finalPdfDoc.copyPages(tempCombinedPdfDoc, tempCombinedPdfDoc.getPageIndices());
+                tempCombinedCopiedPages.forEach((page) => finalPdfDoc.addPage(page));
+
+                // Copy pages from the additional PDF
+                const additionalCopiedPages = await finalPdfDoc.copyPages(additionalPdfDoc, additionalPdfDoc.getPageIndices());
+                additionalCopiedPages.forEach((page) => finalPdfDoc.addPage(page));
+
+                // Save the final merged PDF to the desired output path
                 const finalPdfBytes = await finalPdfDoc.save();
-                await fsPromises.writeFile(pdfPath, finalPdfBytes);
+                await fsPromises.writeFile(pdfPath, finalPdfBytes); // Overwrite the original 2-page PDF
 
-                // Delete the temporary comparison PDF file
+                // Delete the temporary files
                 await fsPromises.unlink(tempComparisonPdfPath);
+                await fsPromises.unlink(tempCombinedPdfPath);
 
-                console.log(`  - Combined PDF created: ${pdfPath}`);
+                console.log(`  - Final combined PDF (with additional page) created: ${pdfPath}`);
 
                 // Close the page to free up resources
                 await page.close();

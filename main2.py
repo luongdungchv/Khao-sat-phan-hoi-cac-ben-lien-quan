@@ -1,28 +1,27 @@
 import pandas as pd
 import os
 from openpyxl.utils import get_column_letter
-from io import BytesIO
-import base64
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 import numpy as np
-
+from io import BytesIO
+import base64
 
 def create_html_report(df_summary, lecturer_name, output_folder):
     """
     Creates an HTML report for a specific lecturer based on the summary DataFrame,
-    excluding 'Giảng viên' and 'Khoa' columns.
+    excluding 'Giảng viên', 'Khoa', and 'Số phiếu' columns.
     The table has corrected, even border styling and includes merged header rows
-    for the aspect groups (VĐ1, VĐ2, VĐ3).
+    for the new aspect groups (VĐ1, VĐ2, VĐ3, VĐ4).
     """
     # Filter the summary dataframe for the specific lecturer
     lecturer_data = df_summary[df_summary['Giảng viên'] == lecturer_name].copy()
 
-    # Drop the 'Giảng viên' and 'Khoa' columns for the report content
-    columns_to_drop = ['Giảng viên', 'Khoa', "Số phiếu"]
+    # Drop the 'Giảng viên', 'Khoa', and 'Số phiếu' columns for the report content
+    columns_to_drop = ['Giảng viên', 'Khoa', 'Số phiếu']
     report_data = lecturer_data.drop(columns=columns_to_drop, errors='ignore')
 
-    # --- HTML Structure with Merged Header Rows for Groups ---
+    # --- HTML Structure with Merged Header Rows for New Groups ---
     html_template = """
     <!DOCTYPE html>
     <html lang="vi">
@@ -84,73 +83,85 @@ def create_html_report(df_summary, lecturer_name, output_folder):
     </html>
     """
 
-    # Define the groups and their columns
+    # Define the NEW groups and their columns
     group1_cols = [f'TC{i}' for i in range(1, 6)]  # TC1-TC5
-    group2_cols = [f'TC{i}' for i in range(6, 14)] # TC6-TC13
-    group3_cols = [f'TC{i}' for i in range(14, 19)] # TC14-TC18
+    group2_cols = [f'TC{i}' for i in range(6, 13)] # TC6-TC12
+    group3_cols = [f'TC{i}' for i in range(13, 17)] # TC13-TC16
+    group4_cols = [f'TC{i}' for i in range(17, 19)] # TC17-TC18
     group_names = {
         tuple(group1_cols): "VĐ1: Hoạt động giảng dạy",
         tuple(group2_cols): "VĐ2: Nội dung giảng dạy",
-        tuple(group3_cols): "VĐ3: Kiểm tra và đánh giá"
+        tuple(group3_cols): "VĐ3: Kiểm tra và đánh giá",
+        tuple(group4_cols): "VĐ4: Đánh giá chung"
     }
     
-    # Define static columns that come before TCs
+    # Define static columns that come before TCs (excluding 'Số phiếu')
     static_cols = ['Năm học', 'Học kỳ', 'Mã LHP', 'Tên học phần']
+    colors = {
+        "normal" : "#b6dee8",
+        "VĐ1: Hoạt động giảng dạy" : "#d8e4bd",
+        "VĐ3: Kiểm tra và đánh giá" : "#fcd5b4",
+        "VĐ2: Nội dung giảng dạy" : "#e5dfec",
+        "VĐ4: Đánh giá chung" : "#ffa5a5",
+        "tb" : "#948a54"
+    }
 
-    # --- Generate the main header row (static + TC + averages) ---
-    main_header_cols_html = "".join([f"<th>{col}</th>" for col in static_cols])
+    # --- Generate the main header row (static + TC + averages, excluding Số phiếu, with new groups) ---
+    main_header_cols_html = "".join([f"<th style='background-color: #b6dee8'>{col}</th>" for col in static_cols])
     
-    # Add TC headers and average headers after each group
-    # We will also keep track of the total number of columns for the top header
+    # Add TC headers and average headers after each NEW group
     all_tc_and_avg_cols = []
     for i in range(1, 19):
         tc_col = f'TC{i}'
-        main_header_cols_html += f"<th>{tc_col}</th>"
+        color = ""
+        if(i <= 5): color = "#d8e4bd"
+        elif(i <= 12): color = "#e5dfec"
+        elif(i <= 16): color = "#fcd5b4"
+        elif(i <= 18): color = "#ffa5a5"
+        main_header_cols_html += f"<th style='background-color:{color}'>{tc_col}</th>"
         all_tc_and_avg_cols.append(tc_col)
         if i == 5: # After TC5, add TB VĐ 1
-            main_header_cols_html += f"<th>TB VĐ 1</th>"
+            main_header_cols_html += f"<th style='background-color: #d8e4bd'>TB VĐ 1</th>"
             all_tc_and_avg_cols.append('TB VĐ 1')
-        elif i == 13: # After TC13, add TB VĐ 2
-            main_header_cols_html += f"<th>TB VĐ 2</th>"
+        elif i == 12: # After TC12, add TB VĐ 2
+            main_header_cols_html += f"<th style='background-color: #e5dfec'>TB VĐ 2</th>"
             all_tc_and_avg_cols.append('TB VĐ 2')
-        elif i == 18: # After TC18, add TB VĐ 3
-            main_header_cols_html += f"<th>TB VĐ 3</th>"
+        elif i == 16: # After TC16, add TB VĐ 3
+            main_header_cols_html += f"<th style='background-color: #fcd5b4'>TB VĐ 3</th>"
             all_tc_and_avg_cols.append('TB VĐ 3')
+        elif i == 18: # After TC18, add TB VĐ 4
+            main_header_cols_html += f"<th style='background-color: #ffa5a5'>TB VĐ 4</th>"
+            all_tc_and_avg_cols.append('TB VĐ 4')
     
-    main_header_cols_html += f"<th></th>"
+    main_header_cols_html += f"<th style='background-color: #948a54'></th>"
     all_tc_and_avg_cols.append('TB_Chung')
     
     main_header_row_html = f"<tr>{main_header_cols_html}</tr>"
 
-    # --- Generate the top header row with merged cells for groups ---
+    # --- Generate the top header row with merged cells for NEW groups (excluding Số phiếu) ---
     top_header_parts = []
     
     # Add static columns (span 2 rows, so only add them once here)
     for col in static_cols:
-        top_header_parts.append('<td class="group-header" rowspan="2" style="vertical-align: middle;"></td>')
+        top_header_parts.append('<td class="group-header" rowspan="2" style="vertical-align: middle;">''</td>')
     
-    # Add merged cells for each group
+    # Add merged cells for each NEW group
+    
     for group_cols, group_name in group_names.items():
         col_span = len(group_cols) # Number of TC columns in the group
-        is_group_header = True
-        # Add 1 for the group's average column (e.g., TB VĐ 1 spans TC1-TC5 + TB VĐ 1)
-        if group_name == "VĐ1: Hoạt động giảng dạy":
-            col_span += 1 # Includes TB VĐ 1
-        elif group_name == "VĐ2: Nội dung giảng dạy":
-            col_span += 1 # Includes TB VĐ 2
-        elif group_name == "VĐ3: Kiểm tra và đánh giá":
-            col_span += 1 # Includes TB VĐ 3            
-        top_header_parts.append(f'<th class="group-header" colspan="{col_span}">{group_name}</th>')
+        # Add 1 for the group's average column (e.g., VĐ1 spans TC1-TC5 + TB VĐ 1)
+        col_span += 1
+        top_header_parts.append(f'<th class="group-header" colspan="{col_span}" style="background-color: {colors[group_name]}">{group_name}</th>')
     
     # Add the final 'TB_Chung' column (span 2 rows)
-    top_header_parts.append('<th class="group-header" rowspan="2" style="vertical-align: middle;padding-top:20px">TB_Chung</th>')
+    top_header_parts.append('<th class="group-header" rowspan="2" style="vertical-align: middle; padding-top:15px; background-color: #948a54">TB_Chung</th>')
     
     top_header_row_html = f"<tr>{''.join(top_header_parts)}</tr>"
 
-    # Generate the data rows
+    # Generate the data rows (excluding 'Số phiếu' column)
     data_rows_html = ""
-    for _, row in report_data.iterrows():
-        row_html = "<tr>" + "".join([f"<td>{val}</td>" for val in row.values]) + "</tr>"
+    for _, row in report_data.iterrows(): # Iterate over the report_data which excludes 'Số phiếu'
+        row_html = "<tr>" + "".join([f"<td>{val}</td>" for val in row.values]) + "</tr>" # Use row.values which excludes 'Số phiếu'
         data_rows_html += row_html
 
     # Fill the template with the lecturer's name and the generated table parts
@@ -172,14 +183,16 @@ def create_html_report(df_summary, lecturer_name, output_folder):
     with open(html_full_path, 'w', encoding='utf-8') as f:
         f.write(final_html)
 
-    print(f"  - HTML report created: {html_full_path}")
+    print(f"  - HTML report (with new groups, without So Phieu) created: {html_full_path}")
     return html_full_path # Return the path for potential PDF conversion
+
 
 def create_comparison_html(df_summary, lecturer_name, records_html_folder, school_avg=4.4):
     """
     Creates an HTML file containing a column chart (using Matplotlib) comparing the lecturer's overall average,
     the faculty's overall average, and the school's overall average.
     The chart is generated as an image and embedded in the HTML.
+    Values are displayed with one decimal place.
     """
     # Filter data for the specific lecturer to get their TB_Chung values and faculty
     lecturer_data = df_summary[df_summary['Giảng viên'] == lecturer_name]
@@ -204,21 +217,25 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, schoo
     fig, ax = plt.subplots(figsize=(8, 6)) # Adjust figure size as needed for A4 landscape
 
     # Create the bar chart
-    bars = ax.bar(labels, values, color=colors, width=0.25)
+    bars = ax.bar(labels, values, color=colors, width="0.2")
 
-    # Add value labels on top of the bars
+    # Add value labels on top of the bars, formatted to 1 decimal place
     for bar, value in zip(bars, values):
         height = bar.get_height()
         ax.text(bar.get_x() + bar.get_width()/2., height,
-                f'{value:.1f}',
+                f'{value:.1f}', # Format to 1 decimal place
                 ha='center', va='bottom', fontsize=10)
 
     # Set chart title
-    ax.set_title('', fontsize=14, pad=20)
+    ax.set_title(chart_title, fontsize=14, pad=20)
 
     # Set Y-axis label and limits
     ax.set_ylabel('Điểm')
     ax.set_ylim(0, 5) # Fixed scale from 0 to 5
+    # Set Y-axis ticks and format them to 1 decimal place
+    y_ticks = np.arange(0, 5.1, 0.5) # Ticks every 0.5 from 0 to 5
+    ax.set_yticks(y_ticks)
+    ax.set_yticklabels([f'{tick:.1f}' for tick in y_ticks]) # Format tick labels
 
     # Set X-axis label
     ax.set_xlabel('')
@@ -300,7 +317,7 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, schoo
         lecturer_name=lecturer_name,
         lecturer_faculty=lecturer_faculty,
         school_avg=school_avg,
-        chart_title=chart_title,
+        chart_title='',
         img_base64=img_base64
     )
 
@@ -308,7 +325,8 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, schoo
     with open(html_full_path, 'w', encoding='utf-8') as f:
         f.write(final_html)
 
-    print(f"  - Comparison HTML chart (with embedded image) created: {html_full_path}")
+    print(f"  - Comparison HTML chart (with embedded image, 1 decimal) created: {html_full_path}")
+
 
 def process_lecturer_ratings_and_records(input_file_path, output_file_path, records_file_path, records_html_folder, sheet_name='Xuly_TH'):
     """
@@ -316,10 +334,12 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
     1. An aggregated summary for each lecturer per teaching unit (XLSX).
        This file now includes a main sheet and separate sheets for each faculty,
        with weighted averages (TC1-TC18 only) and the average of these weighted averages added to each sheet.
+       Group averages are now calculated for 4 groups: VĐ1 (1-5), VĐ2 (6-12), VĐ3 (13-16), VĐ4 (17-18).
     2. A single Excel file 'records.xlsx' with sheets for each lecturer's summary records,
        with column widths adjusted to fit the content.
     3. A folder 'records_html' containing HTML files for each lecturer's summary records,
-       with even table borders and merged header rows for aspect groups.
+       with even table borders and merged header rows for the new aspect groups, excluding 'Số phiếu'.
+    4. A folder 'records_html' also containing comparison HTML charts for each lecturer.
     The group average columns are renamed from TB_Nhóm_X to TB VĐ X.
     The sheet name to load from the input file is configurable.
 
@@ -339,10 +359,11 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
     # --- Define the column names for the 18 aspects (TC1 to TC18) ---
     aspect_columns = [str(i) for i in range(1, 19)]
 
-    # --- Define the grouping ---
+    # --- Define the NEW grouping ---
     group1_columns = [str(i) for i in range(1, 6)]  # Aspects 1-5 -> Group 1
-    group2_columns = [str(i) for i in range(6, 14)] # Aspects 6-13 -> Group 2
-    group3_columns = [str(i) for i in range(14, 19)] # Aspects 14-18 -> Group 3
+    group2_columns = [str(i) for i in range(6, 13)] # Aspects 6-12 -> Group 2
+    group3_columns = [str(i) for i in range(13, 17)] # Aspects 13-16 -> Group 3
+    group4_columns = [str(i) for i in range(17, 19)] # Aspects 17-18 -> Group 4
 
     # --- Prepare the output data structure for the summary ---
     groupby_cols = ['Năm học', 'Học kỳ', 'Mã LHP', 'Tên học phần', 'Giảng viên', 'Khoa']
@@ -359,16 +380,18 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
     aspect_rename_map = {old: f'TC{i}' for i, old in enumerate([str(j) for j in range(1, 19)], 1)}
     df_output_summary.rename(columns=aspect_rename_map, inplace=True)
 
-    # Calculate group averages and overall average
+    # Calculate NEW group averages and overall average
     tc_group1_cols = [f'TC{i}' for i in range(1, 6)]
-    tc_group2_cols = [f'TC{i}' for i in range(6, 14)]
-    tc_group3_cols = [f'TC{i}' for i in range(14, 19)]
+    tc_group2_cols = [f'TC{i}' for i in range(6, 13)]
+    tc_group3_cols = [f'TC{i}' for i in range(13, 17)]
+    tc_group4_cols = [f'TC{i}' for i in range(17, 19)]
     all_tc_cols = [f'TC{i}' for i in range(1, 19)]
 
-    # Assign the new names for group averages
+    # Assign the new names for group averages based on NEW groups
     df_output_summary['TB VĐ 1'] = df_output_summary[tc_group1_cols].mean(axis=1).round(1) # Renamed
     df_output_summary['TB VĐ 2'] = df_output_summary[tc_group2_cols].mean(axis=1).round(1) # Renamed
     df_output_summary['TB VĐ 3'] = df_output_summary[tc_group3_cols].mean(axis=1).round(1) # Renamed
+    df_output_summary['TB VĐ 4'] = df_output_summary[tc_group4_cols].mean(axis=1).round(1) # NEW Group Average
     df_output_summary['TB_Chung'] = df_output_summary[all_tc_cols].mean(axis=1).round(1)
 
     # Round individual TC scores
@@ -376,16 +399,18 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
         tc_col = f'TC{i}'
         df_output_summary[tc_col] = df_output_summary[tc_col].round(1)
 
-    # Reorder columns for the summary file, using the new names for group averages
+    # Reorder columns for the summary file, using the new names for group averages based on NEW groups
     final_col_order = ['Năm học', 'Học kỳ', 'Mã LHP', 'Tên học phần', 'Giảng viên', 'Khoa', 'Số phiếu']
     for i in range(1, 19):
         final_col_order.append(f'TC{i}')
-        if i == 5:
+        if i == 5: # After TC5, add TB VĐ 1
             final_col_order.append('TB VĐ 1') # Renamed
-        elif i == 13:
+        elif i == 12: # After TC12, add TB VĐ 2
             final_col_order.append('TB VĐ 2') # Renamed
-        elif i == 18:
+        elif i == 16: # After TC16, add TB VĐ 3
             final_col_order.append('TB VĐ 3') # Renamed
+        elif i == 18: # After TC18, add TB VĐ 4
+            final_col_order.append('TB VĐ 4') # NEW Group Average
     final_col_order.append('TB_Chung')
     df_output_summary = df_output_summary[final_col_order]
 
@@ -397,7 +422,7 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
         # Calculate weighted averages for the main sheet (all data) - TC1 to TC18 only
         total_rates_main = df_output_summary['Số phiếu'].sum()
         weighted_averages_main = {}
-        for col in all_tc_cols: # Iterate only over TC1-TC18
+        for col in tc_group1_cols + tc_group2_cols + tc_group3_cols + tc_group4_cols: # Iterate only over TC1-TC18
             weighted_sum = (df_output_summary[col] * df_output_summary['Số phiếu']).sum()
             weighted_averages_main[col] = round(weighted_sum / total_rates_main, 1) if total_rates_main != 0 else 0.0
 
@@ -447,7 +472,7 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
             # Calculate weighted averages for this faculty - TC1 to TC18 only
             total_rates_faculty = df_faculty['Số phiếu'].sum()
             weighted_averages_faculty = {}
-            for col in all_tc_cols: # Iterate only over TC1-TC18
+            for col in tc_group1_cols + tc_group2_cols + tc_group3_cols + tc_group4_cols: # Iterate only over TC1-TC18
                 weighted_sum = (df_faculty[col] * df_faculty['Số phiếu']).sum()
                 weighted_averages_faculty[col] = round(weighted_sum / total_rates_faculty, 1) if total_rates_faculty != 0 else 0.0
 
@@ -529,7 +554,7 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
     # --- Create the records HTML folder if it doesn't exist ---
     os.makedirs(records_html_folder, exist_ok=True)
 
-    # --- Write the HTML reports for each lecturer ---
+    # --- Write the HTML reports and comparison charts for each lecturer ---
     lecturers = df_output_summary['Giảng viên'].unique()
     for lecturer_name in lecturers:
         # Sanitize the lecturer name for filenames
@@ -537,11 +562,14 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
         sanitized_name = sanitized_name.strip().replace(' ', '_')
         filename_base = sanitized_name[:240]
 
-        # --- Save individual HTML file (with even border styling and merged headers) ---
+        # --- Save individual HTML file (with new groups, even border styling and merged headers, excluding So Phieu) ---
         create_html_report(df_output_summary, lecturer_name, records_html_folder)
+
+        # --- Save individual Comparison HTML chart file ---
         create_comparison_html(df_output_summary, lecturer_name, records_html_folder, school_avg=4.4)
 
     print(f"Records HTML folder '{records_html_folder}' created and populated successfully.")
+
 
 # --- Example usage ---
 input_file = 'data.xlsx' # Path to your input file
