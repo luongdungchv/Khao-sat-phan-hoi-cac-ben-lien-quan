@@ -8,6 +8,7 @@ const fsPromises = require('fs').promises; // Import fs promises
 const recordsHtmlFolder = './records_html'; // Path to your input HTML folder
 const pdfOutputFolder = './pdf_records'; // Path for the output PDFs
 const additionalPdfPath = './additional.pdf'; // Path to the common additional PDF file
+const logFilePath = path.join(pdfOutputFolder, 'generated_pdfs.txt'); // Define the log file path
 
 async function generatePDFs() {
     // Ensure the input folder exists
@@ -27,6 +28,9 @@ async function generatePDFs() {
         fs.mkdirSync(pdfOutputFolder, { recursive: true });
         console.log(`Created output folder: ${pdfOutputFolder}`);
     }
+
+    // Initialize the log file
+    await fsPromises.writeFile(logFilePath, ''); // Clear or create the log file
 
     // Read all files in the records_html folder
     const files = fs.readdirSync(recordsHtmlFolder);
@@ -162,6 +166,10 @@ async function generatePDFs() {
                 // Save the final merged PDF to the desired output path
                 const finalPdfBytes = await finalPdfDoc.save();
                 await fsPromises.writeFile(pdfPath, finalPdfBytes); // Overwrite the original 2-page PDF
+
+                // --- Log the successful generation ---
+                const pdfFilename = path.basename(pdfPath); // Get just the filename
+                await fsPromises.appendFile(logFilePath, pdfFilename + '\n'); // Append filename and newline
 
                 // Delete the temporary files
                 await fsPromises.unlink(tempComparisonPdfPath);

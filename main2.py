@@ -217,7 +217,7 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, schoo
     fig, ax = plt.subplots(figsize=(8, 6)) # Adjust figure size as needed for A4 landscape
 
     # Create the bar chart
-    bars = ax.bar(labels, values, color=colors, width="0.2")
+    bars = ax.bar(labels, values, color=colors, width=0.3)
 
     # Add value labels on top of the bars, formatted to 1 decimal place
     for bar, value in zip(bars, values):
@@ -328,7 +328,7 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, schoo
     print(f"  - Comparison HTML chart (with embedded image, 1 decimal) created: {html_full_path}")
 
 
-def process_lecturer_ratings_and_records(input_file_path, output_file_path, records_file_path, records_html_folder, sheet_name='Xuly_TH'):
+def process_lecturer_ratings_and_records(input_file_path, output_file_path, records_file_path, records_html_folder, sheet_name='Final_TH'):
     """
     Reads an Excel file containing student ratings and outputs:
     1. An aggregated summary for each lecturer per teaching unit (XLSX).
@@ -355,6 +355,14 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
 
     # --- Convert column names to strings ---
     df_input.columns = df_input.columns.astype(str)
+
+    tc_column_mapping = {}
+    for col in df_input.columns:
+        if col.startswith('TC') and col[2:].isdigit():
+            tc_column_mapping[col] = col[2:] # Remove the 'TC' prefix
+
+    # Rename the columns in the DataFrame
+    df_input.rename(columns=tc_column_mapping, inplace=True)
 
     # --- Define the column names for the 18 aspects (TC1 to TC18) ---
     aspect_columns = [str(i) for i in range(1, 19)]
@@ -572,7 +580,7 @@ def process_lecturer_ratings_and_records(input_file_path, output_file_path, reco
 
 
 # --- Example usage ---
-input_file = 'data.xlsx' # Path to your input file
+input_file = 'data4.xlsx' # Path to your input file
 output_file = 'lecturer_ratings_summary.xlsx' # Path for the output summary file
 records_file = 'records.xlsx' # Path for the output records file (single file, multiple sheets)
 records_html_dir = 'records_html' # Name of the folder for records HTML files
