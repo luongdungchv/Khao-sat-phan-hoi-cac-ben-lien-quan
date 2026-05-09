@@ -1,0 +1,37 @@
+{
+  "input_file_path": "data4.xlsx",
+  "output_file_path": "lecturer_ratings_summary.xlsx",
+  "records_file_path": "records.xlsx",
+  "records_html_folder": "records_html",
+  "sheet_name": "Final_TH",
+  "groupby_cols": [
+    "Năm học",
+    "Học kỳ",
+    "Mã LHP",
+    "Tên học phần",
+    "Giảng viên",
+    "Khoa"
+  ],
+  "aspect_groups": [
+    {
+      "key": "VĐ1",
+      "name": "VĐ1: Hoạt động giảng dạy",
+      "indices": [1, 2, 3, 4, 5]
+    },
+    {
+      "key": "VĐ2",
+      "name": "VĐ2: Nội dung giảng dạy",
+      "indices": [6, 7, 8, 9, 10, 11, 12]
+    },
+    {
+      "key": "VĐ3",
+      "name": "VĐ3: Kiểm tra và đánh giá",
+      "indices": [13, 14, 15, 16]
+    },
+    {
+      "key": "VĐ4",
+      "name": "VĐ4: Đánh giá chung",
+      "indices": [17, 18]
+    }
+  ]
+}
