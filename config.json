@@ -16,22 +16,31 @@
     {
       "key": "VĐ1",
       "name": "VĐ1: Hoạt động giảng dạy",
-      "indices": [1, 2, 3, 4, 5]
+      "indices": [1, 2, 3, 4, 5],
+      "color": "#f2f2f2"
     },
     {
       "key": "VĐ2",
       "name": "VĐ2: Nội dung giảng dạy",
-      "indices": [6, 7, 8, 9, 10, 11, 12]
+      "indices": [6, 7, 8, 9, 10, 11, 12],
+      "color": "#f3f3f3"
     },
     {
       "key": "VĐ3",
       "name": "VĐ3: Kiểm tra và đánh giá",
-      "indices": [13, 14, 15, 16]
+      "indices": [13, 14, 15, 16],
+      "color": "#00ff00"
     },
     {
       "key": "VĐ4",
       "name": "VĐ4: Đánh giá chung",
-      "indices": [17, 18]
+      "indices": [17, 18],
+      "color": "#0000ff"
     }
-  ]
+  ],
+  "title": "Kết quả góp ý của sinh viên đối với giảng viên",
+  "faculty_alias" : "Khoa",
+  "person_alias": "Giảng viên",
+  "year": "2024-2025",
+  "include_faculty": 0 
 }
