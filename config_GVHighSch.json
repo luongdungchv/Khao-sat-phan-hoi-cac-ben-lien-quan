@@ -1,43 +1,42 @@
 {
-  "input_file_path": "data5.xlsx",
-  "output_file_path": "lecturer_ratings_summary.xlsx",
+  "input_file_path": "data_GV_Chuyen_2425.xlsx",
+  "output_file_path": "summary_GV_Chuyen_2425.xlsx",
   "records_file_path": "records.xlsx",
   "records_html_folder": "records_html",
   "sheet_name": "TongHop",
   "groupby_cols": [
     "Giáo viên",
-    "Bộ môn",
-    "Tên môn học"
+    "Bộ môn"
   ],
   "aspect_groups": [
     {
       "key": "VĐ1",
       "name": "VĐ1: Hoạt động giảng dạy",
       "indices": [1, 2, 3, 4, 5],
-      "color": "#f2f2f2"
+      "color": "#FFEDCE"
     },
     {
       "key": "VĐ2",
       "name": "VĐ2: Nội dung giảng dạy",
       "indices": [6, 7, 8, 9],
-      "color": "#f2f2f2"
+      "color": "#2FA084"
     },
     {
       "key": "VĐ3",
       "name": "VĐ3: Kiểm tra và đánh giá",
       "indices": [10, 11, 12, 13],
-      "color": "#f2f2f2"
+      "color": "#FFC193"
     },
     {
       "key": "VĐ4",
       "name": "VĐ4: Đánh giá chung",
       "indices": [14, 15, 16],
-      "color": "#f2f2f2"
+      "color": "#8ACBD0"
     }
   ],
   "title": "Kết quả góp ý của học sinh đối với giáo viên",
   "faculty_alias" : "Bộ môn",
   "person_alias": "Giáo viên",
   "year": "2024-2025",
-  "include_faculty": 0 
+  "include_faculty": 1 
 }
