@@ -8,6 +8,8 @@ import numpy as np
 from io import BytesIO
 import base64
 import sys
+import shutil
+from pathlib import Path
 
 def create_html_report(df_summary, lecturer_name, output_folder, config):
     """
@@ -231,13 +233,14 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, confi
     # Filter data for the specific lecturer to get their TB_Chung values and faculty
     lecturer_data = df_summary[df_summary[config['person_alias']] == lecturer_name]
     lecturer_faculty = lecturer_data[config['faculty_alias']].iloc[0] if not lecturer_data.empty else "Unknown Faculty"
-
     # Calculate the lecturer's overall average (average of TB_Chung for this lecturer)
-    lecturer_avg = lecturer_data['TB_Chung'].mean() if not lecturer_data.empty else 0.0
+    # lecturer_avg = lecturer_data['TB_Chung'].mean() if not lecturer_data.empty else 0.0
+    lecturer_avg = np.average(lecturer_data['TB_Chung'], weights=lecturer_data["Số phiếu"])
 
     # Calculate the faculty's overall average (average of TB_Chung for the lecturer's faculty)
     faculty_data = df_summary[df_summary[config['faculty_alias']] == lecturer_faculty]
     faculty_avg = faculty_data['TB_Chung'].mean() if not faculty_data.empty else 0.0
+    
 
     # Define chart data
     labels = [config['person_alias'], config['faculty_alias'], 'Trường']
@@ -474,6 +477,7 @@ def process_lecturer_ratings_and_records(config_file_path):
     # Combine the static columns and the ordered TC/group average columns
     final_col_order.extend(tc_col_order)
     df_output_summary = df_output_summary[final_col_order]
+    avg_of_weighted_averages_main = 0
 
     # --- Write the summary file with multiple sheets and weighted averages ---
     with pd.ExcelWriter(output_file_path, engine='openpyxl') as writer:
@@ -630,7 +634,7 @@ def process_lecturer_ratings_and_records(config_file_path):
         create_html_report(df_output_summary, lecturer_name, records_html_folder, config)
 
         # --- Save individual Comparison HTML chart file ---
-        create_comparison_html(df_output_summary, lecturer_name, records_html_folder, config, school_avg=4.4)
+        create_comparison_html(df_output_summary, lecturer_name, records_html_folder, config, avg_of_weighted_averages_main)
 
     print(f"Records HTML folder '{records_html_folder}' created and populated successfully.")
 
@@ -639,6 +643,21 @@ def process_lecturer_ratings_and_records(config_file_path):
 config_file = sys.argv[1] # Path to your configuration file
 
 # Call the function with the config file path only
+
+folder_path = [Path("./records_html"), Path("./pdf_records")]
+for path in folder_path:
+    if path.exists() and path.is_dir():
+        try:
+            shutil.rmtree(path)
+            print(f"✅ Successfully deleted: {path}")
+        except PermissionError as e:
+            print(f"❌ Permission denied: {e}")
+        except Exception as e:
+            print(f"❌ Unexpected error: {e}")
+    else:
+        print(f"⚠️ Folder does not exist: {path}")
+
+
 process_lecturer_ratings_and_records(config_file)
 
 # The sheet name is now read from the config file as well.
