@@ -16,10 +16,10 @@ def create_html_report(df_summary, lecturer_name, output_folder, config):
     for the aspect groups defined in the config.
     """
     # Filter the summary dataframe for the specific lecturer
-    lecturer_data = df_summary[df_summary[config["person_alias"]] == lecturer_name].copy()
+    lecturer_data = df_summary[df_summary[config['person_alias']] == lecturer_name].copy()
 
     # Drop the 'Giảng viên', 'Khoa', and 'Số phiếu' columns for the report content
-    columns_to_drop = [config["person_alias"], 'Số phiếu']
+    columns_to_drop = [config['person_alias'], 'Số phiếu']
     if(config['include_faculty'] == 0): columns_to_drop.append(config['faculty_alias'])
     report_data = lecturer_data.drop(columns=columns_to_drop, errors='ignore')
 
@@ -98,9 +98,9 @@ def create_html_report(df_summary, lecturer_name, output_folder, config):
         group_indices[group_info['key']] = tc_cols # Store by the key for later use
 
     # Define static columns that come before TCs (excluding 'Số phiếu')
-    static_cols = config["groupby_cols"].copy()
-    static_cols.remove(config["person_alias"])
-    if(config['include_faculty'] == 0): static_cols.remove(config["faculty_alias"])
+    static_cols = config['groupby_cols'].copy()
+    static_cols.remove(config['person_alias'])
+    if(config['include_faculty'] == 0): static_cols.remove(config['faculty_alias'])
 
     # --- Generate the main header row (static + TC + averages, excluding Số phiếu, with config groups) ---
     main_header_cols_html = "".join([f"<th>{col}</th>" for col in static_cols])
@@ -115,12 +115,12 @@ def create_html_report(df_summary, lecturer_name, output_folder, config):
         # Check if this TC index ends a group defined in config
         for group_info in config['aspect_groups']:
             if i in group_info['indices']:
-                main_header_cols_html += f"<th style=\"background-color:{group_info["color"]}\">{tc_col}</th>"
+                main_header_cols_html += f"<th style=\"background-color:{group_info['color']}\">{tc_col}</th>"
                 all_tc_and_avg_cols.append(tc_col)
                 tc_col_order.append(tc_col)
             if i in group_info['indices'] and i == max(group_info['indices']): # If current index is the last in the group
                 avg_col_name = f"TB {group_info['key']}" # Use the key from config
-                main_header_cols_html += f"<th style=\"background-color:{group_info["color"]}\">{avg_col_name}</th>"
+                main_header_cols_html += f"<th style=\"background-color:{group_info['color']}\">{avg_col_name}</th>"
                 all_tc_and_avg_cols.append(avg_col_name)
                 tc_col_order.append(avg_col_name) # Add average column to order tracking after the group
 
@@ -228,23 +228,23 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, confi
     Values are displayed with one decimal place.
     """
     # Filter data for the specific lecturer to get their TB_Chung values and faculty
-    lecturer_data = df_summary[df_summary[config["person_alias"]] == lecturer_name]
-    lecturer_faculty = lecturer_data[config["faculty_alias"]].iloc[0] if not lecturer_data.empty else "Unknown Faculty"
+    lecturer_data = df_summary[df_summary[config['person_alias']] == lecturer_name]
+    lecturer_faculty = lecturer_data[config['faculty_alias']].iloc[0] if not lecturer_data.empty else "Unknown Faculty"
 
     # Calculate the lecturer's overall average (average of TB_Chung for this lecturer)
     lecturer_avg = lecturer_data['TB_Chung'].mean() if not lecturer_data.empty else 0.0
 
     # Calculate the faculty's overall average (average of TB_Chung for the lecturer's faculty)
-    faculty_data = df_summary[df_summary[config["faculty_alias"]] == lecturer_faculty]
+    faculty_data = df_summary[df_summary[config['faculty_alias']] == lecturer_faculty]
     faculty_avg = faculty_data['TB_Chung'].mean() if not faculty_data.empty else 0.0
 
     # Define chart data
-    labels = [config["person_alias"], config["faculty_alias"], "Trường"]
+    labels = [config['person_alias'], config['faculty_alias'], 'Trường']
     values = [lecturer_avg, faculty_avg, school_avg]
     # Colors for the bars
-    colors = ["#4CAF50", "#2196F3", "#FF9800"] # Green, Blue, Orange
+    colors = ['#4CAF50', '#2196F3', '#FF9800'] # Green, Blue, Orange
     # Define a title for the chart
-    chart_title = f"Điểm đánh giá trung bình trong năm học {config["year"]}"
+    chart_title = f"Điểm đánh giá trung bình trong năm học {config['year']}"
 
     # --- Generate the chart using Matplotlib ---
     fig, ax = plt.subplots(figsize=(8, 6)) # Adjust figure size as needed for A4 landscape
@@ -516,10 +516,10 @@ def process_lecturer_ratings_and_records(config_file_path):
 
 
         # --- Write separate sheets for each faculty and calculate their weighted averages ---
-        faculties = df_output_summary[config["faculty_alias"]].unique()
+        faculties = df_output_summary[config['faculty_alias']].unique()
         for faculty in faculties:
             # Filter data for the current faculty
-            df_faculty = df_output_summary[df_output_summary[config["faculty_alias"]] == faculty].copy()
+            df_faculty = df_output_summary[df_output_summary[config['faculty_alias']] == faculty].copy()
 
             # Sanitize faculty name for sheet name
             sanitized_faculty_name = "".join(c for c in faculty if c not in r'\/:*?"<>|[]')
