@@ -7,6 +7,7 @@ import matplotlib.font_manager as fm
 import numpy as np
 from io import BytesIO
 import base64
+import sys
 
 def create_html_report(df_summary, lecturer_name, output_folder, config):
     """
@@ -635,7 +636,7 @@ def process_lecturer_ratings_and_records(config_file_path):
 
 
 # --- Example usage ---
-config_file = 'config3.json' # Path to your configuration file
+config_file = sys.argv[1] # Path to your configuration file
 
 # Call the function with the config file path only
 process_lecturer_ratings_and_records(config_file)
