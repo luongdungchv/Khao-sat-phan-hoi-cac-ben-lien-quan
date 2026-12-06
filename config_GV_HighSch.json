@@ -12,26 +12,26 @@
   "aspect_groups": [
     {
       "key": "VĐ1",
-      "name": "VĐ1: Hoạt động giảng dạy",
-      "indices": [1, 2, 3, 4, 5],
+      "name": "VĐ1: Giờ sinh hoạt lớp hàng tuần của thầy, cô chủ nhiệm",
+      "indices": [1, 2],
       "color": "#FFEDCE"
     },
     {
       "key": "VĐ2",
-      "name": "VĐ2: Nội dung giảng dạy",
-      "indices": [6, 7, 8, 9],
+      "name": "VĐ2:  Việc quan tâm của thầy, cô chủ nhiệm",
+      "indices": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
       "color": "#2FA084"
     },
     {
       "key": "VĐ3",
       "name": "VĐ3: Kiểm tra và đánh giá",
-      "indices": [10, 11, 12, 13],
+      "indices": [14, 15],
       "color": "#FFC193"
     },
     {
       "key": "VĐ4",
       "name": "VĐ4: Đánh giá chung",
-      "indices": [14, 15, 16],
+      "indices": [16, 17, 18],
       "color": "#8ACBD0"
     }
   ],
@@ -39,5 +39,5 @@
   "faculty_alias" : "Bộ môn",
   "person_alias": "Giáo viên",
   "year": "2024-2025",
-  "include_faculty": 1 
+  "include_faculty": 1
 }

@@ -5,3 +5,6 @@ records_html/
 venv/
 lecturer_ratings_summary.xlsx
 records.xlsx
+ket_qua/
+__pycache__/
+~$*.xlsx

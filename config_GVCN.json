@@ -1,6 +1,6 @@
 {
-  "input_file_path": "data7.xlsx",
-  "output_file_path": "lecturer_ratings_summary.xlsx",
+  "input_file_path": "data_GVCN_Chuyen_2526.xlsx",
+  "output_file_path": "GVCN_Chuyen_2526_ratings_summary.xlsx",
   "records_file_path": "records.xlsx",
   "records_html_folder": "records_html",
   "sheet_name": "TongHop",
@@ -34,9 +34,9 @@
       "color": "#0000ff"
     }
   ],
-  "title": "Kết quả góp ý của học sinh đối với giáo viên",
+  "title": "Kết quả góp ý của học sinh đối với giáo viên chủ nhiệm Trường Chuyên",
   "faculty_alias" : "Lớp",
   "person_alias": "Giáo viên",
-  "year": "2024-2025",
+  "year": "2025-2026",
   "include_faculty": 1 
 }

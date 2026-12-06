@@ -248,7 +248,7 @@ def create_comparison_html(df_summary, lecturer_name, records_html_folder, confi
     # Colors for the bars
     colors = ['#4CAF50', '#2196F3', '#FF9800'] # Green, Blue, Orange
     # Define a title for the chart
-    chart_title = f"Điểm đánh giá trung bình trong năm học {config['year']}"
+    chart_title = f"Điểm đánh giá trung bình năm học {config['year']}"
 
     # --- Generate the chart using Matplotlib ---
     fig, ax = plt.subplots(figsize=(8, 6)) # Adjust figure size as needed for A4 landscape

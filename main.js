@@ -7,7 +7,7 @@ const fsPromises = require('fs').promises; // Import fs promises
 
 const recordsHtmlFolder = './records_html'; // Path to your input HTML folder
 const pdfOutputFolder = './pdf_records'; // Path for the output PDFs
-const additionalPdfPath = './additional.pdf'; // Path to the common additional PDF file
+const additionalPdfPath = './additional/3374_Mauphieu_GVCN_TruongChuyen.pdf'; // Path to the common additional PDF file
 const logFilePath = path.join(pdfOutputFolder, 'generated_pdfs.txt'); // Define the log file path
 
 async function generatePDFs() {

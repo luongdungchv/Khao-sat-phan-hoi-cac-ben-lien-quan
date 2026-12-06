@@ -1,0 +1,12 @@
+{
+  "mau_phieu": "GV_THPTChuyen",
+  "file_du_lieu": "data_GV_Chuyen_2526.xlsx",
+  "nam_hoc": "2025-2026",
+  "hoc_ky": "I",
+  "loc": { "Học kỳ": [1] },
+  "cach_tinh": {
+    "Trọng số khi gộp các dòng": "Số phiếu",
+    "Số phiếu tối thiểu của một dòng": 1
+  },
+  "ghi_chu": "Ví dụ: ghi đè tham số cách tính chỉ cho đợt này trong mục cach_tinh"
+}

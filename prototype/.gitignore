@@ -1,0 +1,18 @@
+# Python di động và thư viện (tạo bằng scripts/chuan_bi_python.ps1)
+python/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+frontend/node_modules/
+# ung_dung/static/ (bản build) CÓ được commit để máy không có Node vẫn chạy được.
+
+# Dữ liệu thật – KHÔNG BAO GIỜ commit
+du_lieu/
+*.db
+*.db-wal
+*.db-shm
+*.zip
+*.tam
